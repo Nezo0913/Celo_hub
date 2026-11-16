@@ -80,3 +80,36 @@ class AttendanceTests(TestCase):
         self.employee.save(update_fields=["user"])
         self.client.post(self.url, {"action": "time_in"})
         self.assertFalse(Attendance.objects.exists())
+
+
+class UserCreationTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+
+        self.admin = User.objects.create_user(username="manager", password="test-password", role="admin")
+        self.staff = User.objects.create_user(username="staff", password="test-password", role="staff")
+        self.url = reverse("finance:user_new")
+
+    def test_admin_can_create_staff_user(self):
+        from accounts.models import User
+
+        self.client.force_login(self.admin)
+        response = self.client.post(self.url, {
+            "username": "cashier2",
+            "first_name": "Casey",
+            "last_name": "Cashier",
+            "email": "casey@example.com",
+            "role": "staff",
+            "password1": "Strong-demo-password-529!",
+            "password2": "Strong-demo-password-529!",
+        })
+
+        self.assertRedirects(response, reverse("finance:payroll"))
+        created_user = User.objects.get(username="cashier2")
+        self.assertEqual(created_user.role, User.Role.STAFF)
+        self.assertTrue(created_user.check_password("Strong-demo-password-529!"))
+
+    def test_staff_cannot_open_user_creation_page(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)

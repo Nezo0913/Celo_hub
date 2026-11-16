@@ -7,7 +7,7 @@ from accounts.models import AuditLog
 from accounts.permissions import admin_required
 
 from . import services
-from .forms import AdvanceForm, EmployeeForm, ExpenseForm, PayrollForm
+from .forms import AdvanceForm, CeloUserCreationForm, EmployeeForm, ExpenseForm, PayrollForm
 from .models import Attendance, Employee, Expense, PayrollRecord
 
 
@@ -130,6 +130,17 @@ def payroll_list(request):
     return render(request, "finance/payroll_list.html", {
         "rows": rows, "records": PayrollRecord.objects.select_related("employee")[:30],
     })
+
+
+@admin_required
+def user_new(request):
+    form = CeloUserCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        account = form.save()
+        AuditLog.record(request.user, "Created user", f"{account.username} ({account.get_role_display()})")
+        messages.success(request, f"User account '{account.username}' was created.")
+        return redirect("finance:payroll")
+    return render(request, "finance/user_form.html", {"form": form})
 
 
 @admin_required
