@@ -16,6 +16,10 @@ from sales.models import Order
 from . import services
 
 
+def landing(request):
+    return render(request, "landing.html")
+
+
 @login_required
 def home(request):
     start, end = fin.current_period()
