@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'dashboard:landing' %}{% endif %}" aria-label="Celo home">
+  <a href="{% url 'dashboard:home' %}" aria-label="Celo home">
     <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Celo">
       <path d="M78 22 A40 40 0 1 0 82 74" fill="none" stroke="#f01c1c" stroke-width="12" stroke-linecap="round"/>
       <text x="50" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" font-family="Inter, system-ui, sans-serif">Celo</text>
@@ -37,8 +37,6 @@
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
     </nav>
   </details>
-  {% else %}
-  <a class="btn topbar-login" href="{% url 'login' %}">Log in</a>
   {% endif %}
 </header>
 <main>
